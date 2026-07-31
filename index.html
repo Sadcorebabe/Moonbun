@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Місячний журнал намірів</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#F4EEE6;
+    --taupe:#A9998A;
+    --taupe-dark:#8A7B6D;
+    --pink:#D9A8A0;
+    --pink-soft:#EAD1CC;
+    --blue:#93A9B4;
+    --blue-soft:#D3DEE1;
+    --ink:#443C36;
+    --ink-soft:#7A6F66;
+    --paper:#FBF8F4;
+    --line:#DFD5C9;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--cream);
+    background-image:
+      radial-gradient(circle at 15% 10%, rgba(217,168,160,0.10), transparent 45%),
+      radial-gradient(circle at 85% 90%, rgba(147,169,180,0.12), transparent 50%);
+    font-family:'Montserrat',sans-serif;
+    color:var(--ink);
+    min-height:100vh;
+    padding:32px 16px 60px;
+  }
+  .wrap{max-width:640px;margin:0 auto;}
+  header{text-align:center;margin-bottom:36px;}
+  h1{
+    font-family:'Cormorant Garamond',serif;
+    font-weight:500;
+    font-size:2.4rem;
+    letter-spacing:0.02em;
+    margin:0 0 6px;
+    color:var(--ink);
+  }
+  .subtitle{
+    font-size:0.78rem;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+  }
+
+  /* Moon wheel - signature element */
+  .wheel-card{
+    background:var(--paper);
+    border-radius:20px;
+    padding:34px 24px 28px;
+    text-align:center;
+    box-shadow:0 1px 3px rgba(68,60,54,0.06), 0 8px 24px rgba(68,60,54,0.05);
+    margin-bottom:28px;
+    border:1px solid var(--line);
+  }
+  #moonCanvas{display:block;margin:0 auto 14px;}
+  .phase-name{
+    font-family:'Cormorant Garamond',serif;
+    font-style:italic;
+    font-size:1.3rem;
+    color:var(--ink);
+    margin-bottom:4px;
+  }
+  .phase-meta{
+    font-size:0.76rem;
+    color:var(--ink-soft);
+    letter-spacing:0.04em;
+  }
+  .phase-guidance{
+    margin-top:14px;
+    font-size:0.88rem;
+    line-height:1.55;
+    color:var(--ink-soft);
+    max-width:420px;
+    margin-left:auto;margin-right:auto;
+  }
+
+  /* Tabs */
+  .tabs{
+    display:flex;
+    gap:8px;
+    margin-bottom:18px;
+  }
+  .tab{
+    flex:1;
+    padding:11px 10px;
+    border-radius:12px;
+    border:1px solid var(--line);
+    background:var(--paper);
+    font-family:'Montserrat',sans-serif;
+    font-size:0.78rem;
+    letter-spacing:0.05em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    cursor:pointer;
+    transition:all .2s ease;
+  }
+  .tab.active.new{background:var(--pink-soft);color:var(--ink);border-color:var(--pink);}
+  .tab.active.full{background:var(--blue-soft);color:var(--ink);border-color:var(--blue);}
+  .tab.active.log{background:var(--taupe);color:var(--paper);border-color:var(--taupe-dark);}
+
+  .panel{
+    background:var(--paper);
+    border-radius:18px;
+    padding:24px;
+    border:1px solid var(--line);
+    margin-bottom:20px;
+  }
+  .panel h2{
+    font-family:'Cormorant Garamond',serif;
+    font-weight:500;
+    font-size:1.4rem;
+    margin:0 0 4px;
+  }
+  .panel .hint{
+    font-size:0.82rem;
+    color:var(--ink-soft);
+    margin-bottom:16px;
+    line-height:1.5;
+  }
+  textarea{
+    width:100%;
+    min-height:110px;
+    resize:vertical;
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:14px;
+    font-family:'Montserrat',sans-serif;
+    font-size:0.92rem;
+    line-height:1.5;
+    color:var(--ink);
+    background:#fff;
+    outline:none;
+  }
+  textarea:focus{border-color:var(--taupe);}
+  .save-row{
+    display:flex;
+    justify-content:flex-end;
+    margin-top:12px;
+  }
+  button.save{
+    border:none;
+    padding:10px 22px;
+    border-radius:10px;
+    font-family:'Montserrat',sans-serif;
+    font-size:0.82rem;
+    letter-spacing:0.04em;
+    cursor:pointer;
+    color:#fff;
+    background:var(--taupe);
+    transition:background .2s;
+  }
+  button.save:hover{background:var(--taupe-dark);}
+  button.save:disabled{background:#CFC4B8;cursor:default;}
+
+  .entries{display:flex;flex-direction:column;gap:12px;}
+  .entry{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-left:3px solid var(--taupe);
+    border-radius:12px;
+    padding:14px 16px;
+  }
+  .entry.new{border-left-color:var(--pink);}
+  .entry.full{border-left-color:var(--blue);}
+  .entry-meta{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-size:0.72rem;
+    letter-spacing:0.05em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin-bottom:6px;
+  }
+  .entry-text{
+    font-size:0.9rem;
+    line-height:1.55;
+    white-space:pre-wrap;
+  }
+  .entry-del{
+    background:none;border:none;color:var(--ink-soft);
+    cursor:pointer;font-size:0.7rem;text-decoration:underline;
+    padding:0;
+  }
+  .empty{
+    text-align:center;
+    color:var(--ink-soft);
+    font-size:0.85rem;
+    padding:20px 0;
+    font-style:italic;
+    font-family:'Cormorant Garamond',serif;
+  }
+  .saved-msg{
+    font-size:0.76rem;
+    color:var(--ink-soft);
+    text-align:right;
+    margin-top:8px;
+    height:14px;
+  }
+  footer{
+    text-align:center;
+    font-size:0.72rem;
+    color:var(--ink-soft);
+    margin-top:30px;
+    letter-spacing:0.03em;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Місячний журнал</h1>
+    <div class="subtitle">наміри · подяка · цикл</div>
+  </header>
+
+  <div class="wheel-card">
+    <canvas id="moonCanvas" width="140" height="140"></canvas>
+    <div class="phase-name" id="phaseName">—</div>
+    <div class="phase-meta" id="phaseMeta">—</div>
+    <div class="phase-guidance" id="phaseGuidance">—</div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab new active" data-tab="new">Молодик</div>
+    <div class="tab full" data-tab="full">Повня</div>
+    <div class="tab log" data-tab="log">Записи</div>
+  </div>
+
+  <div class="panel" id="panel-new">
+    <h2>Новий намір</h2>
+    <div class="hint">Запишіть бажання так, ніби воно вже здійснилося. Конкретно, у теперішньому часі.</div>
+    <textarea id="newInput" placeholder="Я маю..."></textarea>
+    <div class="save-row">
+      <button class="save" id="saveNew">Зберегти намір</button>
+    </div>
+    <div class="saved-msg" id="savedNewMsg"></div>
+  </div>
+
+  <div class="panel" id="panel-full" style="display:none;">
+    <h2>Відпустити й подякувати</h2>
+    <div class="hint">Час повного Місяця — за що ви вдячні і що готові відпустити?</div>
+    <textarea id="fullInput" placeholder="Я вдячна за... Я відпускаю..."></textarea>
+    <div class="save-row">
+      <button class="save" id="saveFull">Зберегти запис</button>
+    </div>
+    <div class="saved-msg" id="savedFullMsg"></div>
+  </div>
+
+  <div class="panel" id="panel-log" style="display:none;">
+    <h2>Усі записи</h2>
+    <div class="hint">Історія намірів і моментів подяки.</div>
+    <div class="entries" id="entriesList"><div class="empty">Поки що порожньо</div></div>
+  </div>
+
+  <footer>кожен цикл — новий початок</footer>
+</div>
+
+<script>
+// ---------- Moon phase calculation (astronomical approximation) ----------
+function getMoonPhase(date) {
+  const synodic = 29.530588853;
+  const knownNewMoon = new Date(Date.UTC(2000, 0, 6, 18, 14, 0)); // Jan 6 2000 new moon
+  const diffDays = (date.getTime() - knownNewMoon.getTime()) / 86400000;
+  let phase = (diffDays % synodic) / synodic;
+  if (phase < 0) phase += 1;
+  return phase; // 0 = new moon, 0.5 = full moon
+}
+
+function phaseInfo(phase) {
+  const pct = Math.round(phase * 100);
+  if (phase < 0.02 || phase > 0.98) return {name:"Молодик", guidance:"Час чистого аркуша. Сформулюйте нові наміри — конкретно і в теперішньому часі."};
+  if (phase < 0.24) return {name:"Молодий Місяць", guidance:"Енергія росте. Робіть перші кроки в напрямку задуманого."};
+  if (phase < 0.26) return {name:"Перша чверть", guidance:"Час дії. Можливі перші перешкоди — не зупиняйтесь."};
+  if (phase < 0.48) return {name:"Зростаючий Місяць", guidance:"Продовжуйте рухатись до цілі, підтримуйте намір діями."};
+  if (phase < 0.52) return {name:"Повний Місяць", guidance:"Пік циклу. Час подяки, усвідомлення й відпускання зайвого."};
+  if (phase < 0.74) return {name:"Спадаючий Місяць", guidance:"Час рефлексії. Що з задуманого вже втілюється?"};
+  if (phase < 0.76) return {name:"Остання чверть", guidance:"Відпускайте те, що більше не служить меті."};
+  return {name:"Спадаючий Місяць", guidance:"Підготовка до нового циклу. Дайте собі відпочити перед молодиком."};
+}
+
+function drawMoon(canvas, phase) {
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  const cx = w/2, cy = h/2, r = 52;
+  ctx.clearRect(0,0,w,h);
+
+  // dark base disc
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI*2);
+  ctx.fillStyle = '#453D36';
+  ctx.fill();
+
+  // illuminated portion via terminator ellipse
+  const illum = 1 - Math.abs(phase - 0.5) * 2; // 0..1, peak at full
+  const waxing = phase < 0.5;
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI*2);
+  ctx.clip();
+
+  ctx.fillStyle = '#EFE6D8';
+  // right half or left half lit depending on waxing/waning, then terminator curve
+  const k = Math.cos(phase * Math.PI * 2); // -1..1 controls terminator curvature
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - r);
+  if (waxing) {
+    ctx.arc(cx, cy, r, -Math.PI/2, Math.PI/2, false); // right semicircle
+  } else {
+    ctx.arc(cx, cy, r, Math.PI/2, Math.PI*1.5, false); // left semicircle
+  }
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, Math.abs(k)*r, r, 0, 0, Math.PI*2);
+  if (waxing) {
+    ctx.fillStyle = k > 0 ? '#EFE6D8' : '#453D36';
+  } else {
+    ctx.fillStyle = k > 0 ? '#453D36' : '#EFE6D8';
+  }
+  ctx.fill();
+
+  ctx.restore();
+
+  // ring outline
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI*2);
+  ctx.strokeStyle = '#D9A8A0';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+}
+
+const now = new Date();
+const phase = getMoonPhase(now);
+const info = phaseInfo(phase);
+drawMoon(document.getElementById('moonCanvas'), phase);
+document.getElementById('phaseName').textContent = info.name;
+document.getElementById('phaseMeta').textContent = now.toLocaleDateString('uk-UA', {day:'numeric', month:'long', year:'numeric'}) + ' · освітлено ' + Math.round((1-Math.abs(phase-0.5)*2)*100) + '%';
+document.getElementById('phaseGuidance').textContent = info.guidance;
+
+// ---------- Tabs ----------
+const tabs = document.querySelectorAll('.tab');
+const panels = {new: document.getElementById('panel-new'), full: document.getElementById('panel-full'), log: document.getElementById('panel-log')};
+tabs.forEach(t => {
+  t.addEventListener('click', () => {
+    tabs.forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+    Object.keys(panels).forEach(k => panels[k].style.display = 'none');
+    panels[t.dataset.tab].style.display = 'block';
+    if (t.dataset.tab === 'log') loadEntries();
+  });
+});
+
+// ---------- Storage (with in-memory fallback if platform storage is unavailable) ----------
+let storageWorks = true;
+let memoryEntries = []; // fallback cache: {key, type, text, date}
+
+async function saveEntry(type, text) {
+  if (!text.trim()) return false;
+  const id = 'entry:' + Date.now();
+  const entry = { type, text: text.trim(), date: new Date().toISOString() };
+
+  // Always keep a local copy so the journal works this session regardless of storage.
+  memoryEntries.push({ key: id, ...entry });
+
+  if (storageWorks && window.storage) {
+    try {
+      await window.storage.set(id, JSON.stringify(entry), false);
+    } catch (e) {
+      console.error('Persistent save failed, continuing with in-session memory only:', e);
+      storageWorks = false;
+    }
+  }
+  return true;
+}
+
+async function loadEntries() {
+  const listEl = document.getElementById('entriesList');
+  listEl.innerHTML = '<div class="empty">Завантаження…</div>';
+
+  let items = [...memoryEntries];
+
+  if (storageWorks && window.storage) {
+    try {
+      const res = await window.storage.list('entry:', false);
+      if (res && res.keys && res.keys.length > 0) {
+        const fetched = [];
+        for (const key of res.keys) {
+          try {
+            const r = await window.storage.get(key, false);
+            if (r) fetched.push({ key, ...JSON.parse(r.value) });
+          } catch (e) {}
+        }
+        const seen = new Set(items.map(i => i.key));
+        fetched.forEach(f => { if (!seen.has(f.key)) items.push(f); });
+      }
+    } catch (e) {
+      console.error('Persistent load failed, showing in-session entries only:', e);
+      storageWorks = false;
+    }
+  }
+
+  items.sort((a,b) => new Date(b.date) - new Date(a.date));
+
+  if (items.length === 0) {
+    listEl.innerHTML = '<div class="empty">Поки що порожньо</div>';
+    return;
+  }
+
+  listEl.innerHTML = '';
+  if (!storageWorks) {
+    const note = document.createElement('div');
+    note.className = 'phase-meta';
+    note.style.textAlign = 'center';
+    note.style.marginBottom = '12px';
+    note.textContent = 'Збереження між сеансами зараз недоступне — записи видно, поки відкрита ця сторінка';
+    listEl.appendChild(note);
+  }
+  items.forEach(it => {
+    const div = document.createElement('div');
+    div.className = 'entry ' + it.type;
+    const d = new Date(it.date);
+    const label = it.type === 'new' ? 'Молодик' : 'Повня';
+    div.innerHTML = `
+      <div class="entry-meta">
+        <span>${label} · ${d.toLocaleDateString('uk-UA', {day:'numeric', month:'short', year:'numeric'})}</span>
+        <button class="entry-del" data-key="${it.key}">видалити</button>
+      </div>
+      <div class="entry-text"></div>
+    `;
+    div.querySelector('.entry-text').textContent = it.text;
+    listEl.appendChild(div);
+  });
+  listEl.querySelectorAll('.entry-del').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const key = btn.dataset.key;
+      memoryEntries = memoryEntries.filter(i => i.key !== key);
+      if (storageWorks && window.storage) {
+        try { await window.storage.delete(key, false); } catch (e) {}
+      }
+      loadEntries();
+    });
+  });
+}
+
+document.getElementById('saveNew').addEventListener('click', async () => {
+  const input = document.getElementById('newInput');
+  const btn = document.getElementById('saveNew');
+  const msg = document.getElementById('savedNewMsg');
+  btn.disabled = true;
+  const ok = await saveEntry('new', input.value);
+  btn.disabled = false;
+  if (ok) {
+    input.value = '';
+    msg.textContent = 'Збережено ✓';
+    setTimeout(() => msg.textContent = '', 2500);
+  } else {
+    msg.textContent = 'Напишіть намір перед збереженням';
+    setTimeout(() => msg.textContent = '', 2500);
+  }
+});
+
+document.getElementById('saveFull').addEventListener('click', async () => {
+  const input = document.getElementById('fullInput');
+  const btn = document.getElementById('saveFull');
+  const msg = document.getElementById('savedFullMsg');
+  btn.disabled = true;
+  const ok = await saveEntry('full', input.value);
+  btn.disabled = false;
+  if (ok) {
+    input.value = '';
+    msg.textContent = 'Збережено ✓';
+    setTimeout(() => msg.textContent = '', 2500);
+  } else {
+    msg.textContent = 'Напишіть текст перед збереженням';
+    setTimeout(() => msg.textContent = '', 2500);
+  }
+});
+</script>
+</body>
+</html>
